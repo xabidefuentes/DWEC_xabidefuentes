@@ -27,3 +27,24 @@ anadirGrupo("Zea Mays", "Rock");
 anadirGrupo("Esne Beltza", "Folk");
 actualizarContador();
 
+// ===== 4. Añadir grupos desde el formulario =====
+formulario.addEventListener("submit", function (event) {
+  event.preventDefault(); // evita que la página se recargue
+
+  const nombre = nombreInput.value.trim(); // quitamos espacios
+  const estilo = estiloSelect.value;
+
+  if (nombre === "") {
+    // Error: nombre vacío
+    mensaje.textContent = "Debes escribir un nombre de grupo";
+    mensaje.style.color = "red";
+  } else {
+    // Todo correcto
+    anadirGrupo(nombre, estilo);
+    nombreInput.value = "";
+    actualizarContador();
+    mensaje.textContent = "Grupo añadido correctamente";
+    mensaje.style.color = "green";
+  }
+});
+
