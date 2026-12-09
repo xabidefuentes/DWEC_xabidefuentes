@@ -48,3 +48,14 @@ formulario.addEventListener("submit", function (event) {
   }
 });
 
+// ===== 5. Resaltar título (alterna la clase "destacado") =====
+btnResaltar.addEventListener("click", function () {
+  titulo.className = titulo.className === "destacado" ? "" : "destacado";
+});
+
+// ===== 6. Borrar la lista =====
+btnLimpiar.addEventListener("click", function () {
+  listaGrupos.innerHTML = "";
+  contador.textContent = "Total de grupos: 0";
+  mensaje.textContent = "";
+});
