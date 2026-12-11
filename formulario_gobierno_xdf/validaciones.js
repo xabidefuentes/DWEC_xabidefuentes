@@ -127,29 +127,66 @@ function mostrarError(id, mensaje) {
   return mensaje === "";
 }
 
-/* ================= 3. ENVÍO ================= */
+/* ================= 3. COMPROBAR UN CAMPO ================= */
+
+// Según el id del campo, llama a su validación y muestra el resultado.
+// Devuelve true si el campo es correcto.
+function comprobarCampo(id) {
+  const campo = document.getElementById(id);
+  let error = "";
+
+  if (id === "nombre") error = validarNombre(campo.value);
+  if (id === "apellido1") error = validarPrimerApellido(campo.value);
+  if (id === "fechaNacimiento") error = validarFechaNacimiento(campo.value);
+  if (id === "documento") error = validarDni(campo.value);
+  if (id === "password") error = validarPassword(campo.value);
+  if (id === "password2") error = validarRepetirPassword(valor("password"), campo.value);
+  if (id === "soporte") error = validarSoporte(campo.value);
+  if (id === "email") error = validarEmail(campo.value);
+  if (id === "email2") error = validarRepetirEmail(valor("email"), campo.value);
+  if (id === "telefono") error = validarTelefono(campo.value);
+  if (id === "declaro") error = validarDeclaracion(campo.checked);
+  if (id === "consentimiento") error = validarConsentimiento(campo.checked);
+
+  return mostrarError(id, error);
+}
+
+// Todos los campos que hay que revisar.
+const campos = [
+  "nombre", "apellido1", "fechaNacimiento", "documento", "password", "password2",
+  "soporte", "email", "email2", "telefono", "declaro", "consentimiento",
+];
+
+/* ================= 4. CORRECCIÓN AL VUELO ================= */
+
+// Cada vez que el usuario escribe o marca algo, se comprueba ese campo.
+for (const id of campos) {
+  document.getElementById(id).addEventListener("input", function () {
+    comprobarCampo(id);
+  });
+}
+
+// Si se cambia la contraseña o el correo original, se revisa también la repetición.
+document.getElementById("password").addEventListener("input", function () {
+  if (valor("password2")) comprobarCampo("password2");
+});
+document.getElementById("email").addEventListener("input", function () {
+  if (valor("email2")) comprobarCampo("email2");
+});
+
+/* ================= 5. ENVÍO ================= */
 
 document.getElementById("formulario").addEventListener("submit", function (evento) {
   evento.preventDefault(); // evita que se envíe antes de validar
 
-  // Se llama a cada validación y se guarda si todo va bien.
-  const resultados = [
-    mostrarError("nombre", validarNombre(valor("nombre"))),
-    mostrarError("apellido1", validarPrimerApellido(valor("apellido1"))),
-    mostrarError("fechaNacimiento", validarFechaNacimiento(valor("fechaNacimiento"))),
-    mostrarError("documento", validarDni(valor("documento"))),
-    mostrarError("password", validarPassword(valor("password"))),
-    mostrarError("password2", validarRepetirPassword(valor("password"), valor("password2"))),
-    mostrarError("soporte", validarSoporte(valor("soporte"))),
-    mostrarError("email", validarEmail(valor("email"))),
-    mostrarError("email2", validarRepetirEmail(valor("email"), valor("email2"))),
-    mostrarError("telefono", validarTelefono(valor("telefono"))),
-    mostrarError("declaro", validarDeclaracion(document.getElementById("declaro").checked)),
-    mostrarError("consentimiento", validarConsentimiento(document.getElementById("consentimiento").checked)),
-  ];
+  // Se revisan todos los campos, también los que el usuario no ha tocado.
+  let todoCorrecto = true;
+  for (const id of campos) {
+    if (!comprobarCampo(id)) todoCorrecto = false;
+  }
 
   // Si algún campo falló, no seguimos.
-  if (resultados.includes(false)) return;
+  if (!todoCorrecto) return;
 
   // Confirmación antes de enviar.
   if (confirm("¿Está seguro de que desea enviar el formulario?")) {
